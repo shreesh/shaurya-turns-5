@@ -174,6 +174,9 @@
   .form-msg{display:none; text-align:center; font-weight:800; border-radius:14px; padding:14px}
   .form-msg.ok{display:block; background:#eafff3; color:#0d7a3d; border:2px solid #a9ecc4}
   .form-msg.err{display:block; background:#ffeef0; color:#b02030; border:2px solid #ffc2cb}
+  .faq{border:2px solid #dceaff; background:#f8fbff; border-radius:14px; padding:14px 18px; margin-top:10px}
+  .faq summary{font-family:"Fredoka"; font-weight:600; font-size:1.05rem; color:var(--blue-deep); cursor:pointer}
+  .faq p{color:#41546f; line-height:1.6; margin-top:8px}
   .alt-rsvp{text-align:center; margin-top:18px; color:#6b5410; font-size:.95rem; line-height:1.7}
   .alt-rsvp a{color:var(--blue-deep); font-weight:800}
 
@@ -253,6 +256,16 @@
   </section>
 
   <section class="card">
+    <h2>🧭 How Far Are You?</h2>
+    <p class="note">Tap the button and your phone works out how far you are from the party — no typing your address, nothing is stored or shared. 📡</p>
+    <div class="actions">
+      <button class="btn btn-blue" id="dist-btn" type="button">📍 Find My Distance</button>
+      <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&amp;destination=Twinkle+Land+Play+Cafe+19320+33rd+Ave+W+Lynnwood+WA+98036" target="_blank" rel="noopener">🗺️ Directions from Me</a>
+    </div>
+    <p class="note" id="dist-result" style="margin-top:14px"></p>
+  </section>
+
+  <section class="card">
     <h2>🎈 Good to Know</h2>
     <p class="note">
       It's a <b>play cafe party</b> — the kids get the run of the playground, so bring your fastest feet
@@ -263,6 +276,14 @@
       <span class="pill">🎂 Cake &amp; snacks for everyone</span>
       <span class="pill">🏆 Room C — follow the gold rings!</span>
     </div>
+  </section>
+
+  <section class="card">
+    <h2>❓ Party FAQ</h2>
+    <details class="faq"><summary>What should the kids bring?</summary><p>Just socks for the playground and comfy play clothes — everything else is on us.</p></details>
+    <details class="faq"><summary>Can grown-ups stay?</summary><p>Absolutely — please do! The party is in Room C at Twinkle Land, with plenty of space to celebrate together.</p></details>
+    <details class="faq"><summary>When should we arrive?</summary><p>The party runs 4:30–8:00 PM on Saturday, January 9. Come a few minutes early so the kids get maximum play time!</p></details>
+    <details class="faq"><summary>Running late or lost?</summary><p>Call or text Shreesh at <a href="tel:+14254996281" style="color:var(--blue-deep); font-weight:800">425-499-6281</a> and we'll guide you in.</p></details>
   </section>
 
   <section class="card rsvp" id="rsvp">
@@ -376,6 +397,53 @@
     }
   }
 
+  // Ring chime — the classic two-tone ding, synthesized with WebAudio
+  var audioCtx = null;
+  function playChime(){
+    try{
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime;
+      [[1318.51, 0, 0.09], [1975.53, 0.07, 0.65]].forEach(function(note){
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = note[0];
+        var start = t + note[1], dur = note[2];
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(0.16, start + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(start); o.stop(start + dur + 0.05);
+      });
+    }catch(e){}
+  }
+
+  // Distance finder — guest's own location vs the venue (47.8232, -122.27863)
+  (function(){
+    var btn = document.getElementById("dist-btn"), out = document.getElementById("dist-result");
+    if (!btn || !out) return;
+    function haversine(lat1, lon1, lat2, lon2){
+      var R = 3958.8, dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
+      var a = Math.sin(dLat/2)*Math.sin(dLat/2) +
+              Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+      return 2*R*Math.asin(Math.sqrt(a));
+    }
+    btn.addEventListener("click", function(){
+      if (!navigator.geolocation){
+        out.textContent = "Your browser can't share its location — tap “Directions from Me” instead! 🗺️";
+        return;
+      }
+      out.textContent = "Finding you… 🛰️";
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var d = haversine(pos.coords.latitude, pos.coords.longitude, 47.8232, -122.27863);
+        var dec = d < 10 ? 1 : 0;
+        var road = (d * 1.35).toFixed(dec);
+        out.innerHTML = "🎉 You're about <b>" + d.toFixed(dec) + " miles</b> from Twinkle Land as the crow flies — roughly <b>" + road + " miles</b> by road. Tap “Directions from Me” for your exact route!";
+      }, function(){
+        out.textContent = "No worries — location is off. Tap “Directions from Me” and Maps will guide you in! 🗺️";
+      }, {timeout: 10000});
+    });
+  })();
+
   // Tappable gold rings
   (function(){
     var rings = document.querySelectorAll(".ring"), got = 0;
@@ -384,6 +452,7 @@
       r.addEventListener("click", function(){
         if (r.classList.contains("got")) return;
         r.classList.add("got"); got++;
+        playChime();
         var rect = r.getBoundingClientRect();
         burst(rect.left + rect.width/2, rect.top + rect.height/2);
         hint.textContent = got < 3 ? ("You collected " + got + " ring" + (got>1?"s":"") + "! " + (3-got) + " to go…")
