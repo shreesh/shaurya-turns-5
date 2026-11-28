@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Kaushik Family//Shaurya Turns 5//EN
+BEGIN:VEVENT
+UID:shaurya-turns-5-20270109@kaushik.family
+DTSTAMP:20261128T200000Z
+DTSTART:20270110T003000Z
+DTEND:20270110T040000Z
+SUMMARY:Shaurya is Turning 5!
+DESCRIPTION:Shaurya's 5th birthday party at Twinkle Land Play Cafe\, Room C. Hosted by Shreesh & Garima Kaushik.
+LOCATION:Twinkle Land Play Cafe\, 19320 33rd Ave W Suite 101\, Lynnwood\, WA 98036
+END:VEVENT
+END:VCALENDAR
