@@ -268,16 +268,6 @@
   </section>
 
   <section class="card">
-    <h2>🧭 How Far Are You?</h2>
-    <p class="note">Tap the button and your phone works out how far you are from the party — no typing your address, nothing is stored or shared. 📡</p>
-    <div class="actions">
-      <button class="btn btn-blue" id="dist-btn" type="button">📍 Find My Distance</button>
-      <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&amp;destination=Twinkle+Land+Play+Cafe+19320+33rd+Ave+W+Lynnwood+WA+98036" target="_blank" rel="noopener">🗺️ Directions from Me</a>
-    </div>
-    <p class="note" id="dist-result" style="margin-top:14px"></p>
-  </section>
-
-  <section class="card">
     <h2>🎈 Good to Know</h2>
     <p class="note">
       It's a <b>play cafe party</b> — the kids get the run of the playground, so bring your fastest feet
@@ -434,33 +424,6 @@
       });
     }catch(e){}
   }
-
-  // Distance finder — guest's own location vs the venue (47.8232, -122.27863)
-  (function(){
-    var btn = document.getElementById("dist-btn"), out = document.getElementById("dist-result");
-    if (!btn || !out) return;
-    function haversine(lat1, lon1, lat2, lon2){
-      var R = 3958.8, dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
-      var a = Math.sin(dLat/2)*Math.sin(dLat/2) +
-              Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
-      return 2*R*Math.asin(Math.sqrt(a));
-    }
-    btn.addEventListener("click", function(){
-      if (!navigator.geolocation){
-        out.textContent = "Your browser can't share its location — tap “Directions from Me” instead! 🗺️";
-        return;
-      }
-      out.textContent = "Finding you… 🛰️";
-      navigator.geolocation.getCurrentPosition(function(pos){
-        var d = haversine(pos.coords.latitude, pos.coords.longitude, 47.8232, -122.27863);
-        var dec = d < 10 ? 1 : 0;
-        var road = (d * 1.35).toFixed(dec);
-        out.innerHTML = "🎉 You're about <b>" + d.toFixed(dec) + " miles</b> from Twinkle Land as the crow flies — roughly <b>" + road + " miles</b> by road. Tap “Directions from Me” for your exact route!";
-      }, function(){
-        out.textContent = "No worries — location is off. Tap “Directions from Me” and Maps will guide you in! 🗺️";
-      }, {timeout: 10000});
-    });
-  })();
 
   // Tappable gold rings
   (function(){
