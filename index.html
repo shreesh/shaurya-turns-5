@@ -446,7 +446,7 @@
     });
   })();
 
-  // RSVP form — emails the dedicated inbox via FormSubmit AJAX; falls back to Partiful/SMS note on error.
+  // RSVP form — emails the dedicated inbox via FormSubmit AJAX; falls back to an SMS note on error.
   document.getElementById("rsvp-form").addEventListener("submit", function(ev){
     ev.preventDefault();
     var name = document.getElementById("f-name").value.trim();
