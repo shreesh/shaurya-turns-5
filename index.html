@@ -105,6 +105,14 @@
   .sticker.age{background:var(--red); top:6%; right:-14px; transform:rotate(9deg); font-size:1.05rem}
   .sticker.zoom{background:var(--blue); bottom:7%; left:-14px; transform:rotate(-8deg); font-size:.95rem}
   .hero-zone{position:relative; max-width:520px; margin:0 auto}
+  .polaroid{background:#fff; padding:12px 12px 10px; border-radius:8px; max-width:300px;
+    margin:30px auto 4px; transform:rotate(2.6deg); box-shadow:0 20px 44px rgba(0,0,0,.45);
+    opacity:0; transition:opacity .6s ease, transform .3s ease}
+  .polaroid.loaded{opacity:1}
+  .polaroid:hover{transform:rotate(0deg) scale(1.02)}
+  .polaroid img{display:block; width:100%; height:auto; border-radius:4px}
+  .polaroid figcaption{font-family:"Fredoka"; font-weight:600; text-align:center; color:var(--ink);
+    font-size:1.08rem; padding:10px 4px 4px}
 
   .cd-label{text-align:center; color:#cfe2ff; font-size:.85rem; letter-spacing:.22em;
     text-transform:uppercase; font-weight:800; margin-top:28px}
@@ -210,6 +218,10 @@
       <div class="sticker zoom">ZOOM! 💨</div>
     </div>
     <p class="tagline" style="margin-top:16px">Gotta go fast — join us for a birthday bash at full speed! 💨🎂</p>
+    <figure class="polaroid" id="polaroid">
+      <img id="shaurya-photo" alt="Shaurya, the birthday star, smiling in a blazer">
+      <figcaption>The Birthday Star ⭐</figcaption>
+    </figure>
   </header>
 
   <div class="cd-label">🏁 The party starts in 🏁</div>
@@ -345,6 +357,12 @@
 <div class="checker blue"></div>
 
 <script>
+  // Birthday star photo (stored as base64 text alongside the page)
+  fetch("shaurya.b64.txt").then(function(r){ return r.text(); }).then(function(t){
+    document.getElementById("shaurya-photo").src = "data:image/jpeg;base64," + t.trim();
+    document.getElementById("polaroid").classList.add("loaded");
+  }).catch(function(){});
+
   // Marquee
   (function(){
     var chunk = "★ SHAURYA TURNS 5 ★ GOTTA GO FAST ★ SAT JAN 9, 2027 ★ TWINKLE LAND PLAY CAFE ★ ";
