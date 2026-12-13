@@ -190,6 +190,11 @@
   .form-msg{display:none; text-align:center; font-weight:800; border-radius:14px; padding:14px}
   .form-msg.ok{display:block; background:#eafff3; color:#0d7a3d; border:2px solid #a9ecc4}
   .form-msg.err{display:block; background:#ffeef0; color:#b02030; border:2px solid #ffc2cb}
+  .rsvp-ready{background:#eafff3; border:2px solid #a9ecc4; border-radius:18px; padding:20px; text-align:center}
+  .rsvp-ready[hidden]{display:none}
+  .rsvp-ready-title{font-family:"Fredoka"; font-size:1.25rem; font-weight:600; color:#0d7a3d}
+  .rsvp-ready p{color:#245c3a; line-height:1.6; margin:8px auto 16px; max-width:470px}
+  .rsvp-send{display:block; width:100%; text-align:center; font-size:1.08rem; padding:16px 20px; margin-top:12px}
   .faq{border:2px solid #dceaff; background:#f8fbff; border-radius:14px; padding:14px 18px; margin-top:10px}
   .faq summary{font-family:"Fredoka"; font-weight:600; font-size:1.05rem; color:var(--blue-deep); cursor:pointer}
   .faq p{color:#41546f; line-height:1.6; margin-top:8px}
@@ -298,48 +303,10 @@
   <section class="card rsvp" id="rsvp">
     <h2>💌 RSVP</h2>
     <p class="big-date">Please reply by Saturday, January 2, 2027</p>
-    <p class="lede">Fill this in and hit the big gold button — your RSVP warps straight to us through the green pipe.
-      It takes ten seconds — let's-a go! 🪙</p>
-
-    <form class="rsvp-form" id="rsvp-form" novalidate>
-      <div class="field">
-        <label for="f-name">Your name *</label>
-        <input id="f-name" name="name" type="text" placeholder="e.g. Priya Sharma" required>
-      </div>
-      <div class="field">
-        <label>Can you make it? *</label>
-        <div class="radio-row">
-          <label class="radio-pill"><input type="radio" name="attending" value="Yes — can't wait!"><span>🎉 Yes, can't wait!</span></label>
-          <label class="radio-pill"><input type="radio" name="attending" value="Sorry — can't make it"><span>😢 Sorry, can't make it</span></label>
-        </div>
-      </div>
-      <div class="row2">
-        <div class="field">
-          <label for="f-adults">Adults coming</label>
-          <select id="f-adults" name="adults">
-            <option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="f-kids">Kids coming</label>
-          <select id="f-kids" name="kids">
-            <option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5+</option>
-          </select>
-        </div>
-      </div>
-      <div class="field">
-        <label for="f-phone">Your phone or email (optional — in case plans change)</label>
-        <input id="f-phone" name="contact" type="text" placeholder="Optional">
-      </div>
-      <div class="field">
-        <label for="f-note">Anything we should know? (allergies, questions…)</label>
-        <textarea id="f-note" name="note" rows="3" placeholder="Optional"></textarea>
-      </div>
-      <button class="btn btn-gold" type="submit" id="rsvp-submit" style="font-size:1.12rem; padding:16px 26px">🍄 Send My RSVP</button>
-      <div class="form-msg" id="form-msg"></div>
-    </form>
-
+    <p class="lede">Fill this in and hit Submit — let's-a go! 🪙</p>
+    <iframe title="Shaurya's 5th Birthday RSVP" src="https://docs.google.com/forms/d/e/1FAIpQLSeMu-h_hb3hL7y072KH0rkhgT-hnpdI_b5jXi9Yuy-ng5yuiw/viewform?embedded=true" width="100%" height="980" frameborder="0" marginheight="0" marginwidth="0" loading="lazy" style="display:block;width:100%;max-width:640px;margin:18px auto 0;border:0;border-radius:16px;background:#fff">Loading…</iframe>
     <p class="alt-rsvp">
+      Form not loading? <a href="https://docs.google.com/forms/d/e/1FAIpQLSeMu-h_hb3hL7y072KH0rkhgT-hnpdI_b5jXi9Yuy-ng5yuiw/viewform" target="_blank" rel="noopener">Open the RSVP form</a><br>
       Rather just text? Send your RSVP to Shreesh: <a href="sms:+14254996281">425-499-6281</a>
     </p>
   </section>
@@ -454,51 +421,6 @@
     });
   })();
 
-  // RSVP form — emails the dedicated inbox via FormSubmit AJAX; falls back to an SMS note on error.
-  document.getElementById("rsvp-form").addEventListener("submit", function(ev){
-    ev.preventDefault();
-    var name = document.getElementById("f-name").value.trim();
-    var msg = document.getElementById("form-msg");
-    var btn = document.getElementById("rsvp-submit");
-    if (!name){
-      msg.className = "form-msg err";
-      msg.textContent = "Please add your name so we know who's coming! 😊";
-      return;
-    }
-    var attendingEl = document.querySelector('input[name="attending"]:checked');
-    if (!attendingEl){
-      msg.className = "form-msg err";
-      msg.textContent = "Please pick Yes or Sorry above so we can plan! 🎈";
-      return;
-    }
-    var attending = attendingEl.value;
-    var data = {
-      _subject: "🎉 Party RSVP — " + name + " — " + attending,
-      Name: name,
-      Attending: attending,
-      Adults: document.getElementById("f-adults").value,
-      Kids: document.getElementById("f-kids").value,
-      Contact: document.getElementById("f-phone").value.trim(),
-      Note: document.getElementById("f-note").value.trim(),
-      Party: "Shaurya's 5th Birthday — Sat Jan 9, 2027, 4:30–8:00 PM, Twinkle Land Play Cafe, Room C"
-    };
-    btn.disabled = true; btn.textContent = "Sending… 💨";
-    fetch("https://formsubmit.co/ajax/kaushiksdigitalfriend@gmail.com", {
-      method: "POST",
-      headers: {"Content-Type": "application/json", "Accept": "application/json"},
-      body: JSON.stringify(data)
-    }).then(function(r){
-      if (!r.ok) throw new Error("send failed");
-      msg.className = "form-msg ok";
-      msg.textContent = "🎉 You're in, " + name.split(" ")[0] + "! RSVP received — see you on January 9!";
-      btn.textContent = "✅ RSVP Sent!";
-      burst(window.innerWidth/2, window.innerHeight/3);
-    }).catch(function(){
-      msg.className = "form-msg err";
-      msg.innerHTML = "Hmm, that didn't send. Please text your RSVP to Shreesh at 425-499-6281 — sorry about that!";
-      btn.disabled = false; btn.textContent = "🍄 Send My RSVP";
-    });
-  });
 </script>
 </body>
 </html>
